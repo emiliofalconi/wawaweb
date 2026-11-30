@@ -793,9 +793,44 @@
           <span>Volver al Menú Principal</span>
         </button>
         <div class="hero-header">
-          <span class="hero-tag">Vigilancia Semafórica</span>
-          <h2 class="hero-title">Calendario de Frescura</h2>
-          <p class="hero-desc">Monitoreo cromático del banco de leche según las ventanas de estabilidad térmica.</p>
+          <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 10px;">
+            <div>
+              <span class="hero-tag">Vigilancia Semafórica</span>
+              <h2 class="hero-title">Calendario de Frescura</h2>
+              <p class="hero-desc">Monitoreo cromático del banco de leche según las ventanas de estabilidad térmica.</p>
+            </div>
+            <button type="button" class="btn-cal-guide" onclick="UIController.openCalendarHelpModal()">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10"></circle>
+                <line x1="12" y1="16" x2="12" y2="12"></line>
+                <line x1="12" y1="8" x2="12.01" y2="8"></line>
+              </svg>
+              <span>¿Cómo funciona este Calendario?</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Banner de Aclaración: Monitoreo de Frescura vs. Tomas -->
+        <div class="cal-clarification-banner">
+          <div class="cal-clarification-main">
+            <div class="cal-clarification-icon">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10"></circle>
+                <line x1="12" y1="16" x2="12" y2="12"></line>
+                <line x1="12" y1="8" x2="12.01" y2="8"></line>
+              </svg>
+            </div>
+            <div>
+              <div class="cal-clarification-title">Aclaración Importante para el Cuidador:</div>
+              <p class="cal-clarification-desc">
+                Este calendario <strong>NO marca los días que el bebé bebió leche</strong> (eso se registra en la pestaña <strong>Tomas</strong>). Aquí monitoreas los <strong>frascos de leche almacenados</strong> y su <strong>fecha límite de vencimiento</strong> según la temperatura (ambiente, refrigerador o congelador).
+              </p>
+            </div>
+          </div>
+          <button type="button" class="btn-cal-learn-more" onclick="UIController.openCalendarHelpModal()">
+            <span>Ver Explicación</span>
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+          </button>
         </div>
 
         <div class="calendar-card">
@@ -1645,6 +1680,76 @@
 
       <div class="modal-footer-actions" style="margin-top: 18px;">
         <button type="button" class="btn-primary" style="width: 100%;" onclick="UIController.closePhotoModal()">Entendido • Volver a la evaluación</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       MODAL EXPLICATIVO DEL CALENDARIO DE FRESCURA (GUÍA DE USO)
+       ========================================================================= -->
+  <div id="calendar-help-modal" class="modal-backdrop" onclick="if(event.target === this) UIController.closeCalendarHelpModal()">
+    <div class="modal-dialog" style="max-width: 520px;">
+      <div class="modal-header">
+        <div style="display: flex; align-items: center; gap: 10px;">
+          <div style="width: 36px; height: 36px; border-radius: 50%; background: var(--primary-subtle); display: flex; align-items: center; justify-content: center; color: var(--primary); flex-shrink: 0;">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+              <line x1="16" y1="2" x2="16" y2="6"></line>
+              <line x1="8" y1="2" x2="8" y2="6"></line>
+              <line x1="3" y1="10" x2="21" y2="10"></line>
+            </svg>
+          </div>
+          <div>
+            <div class="modal-title" style="font-size: 15.5px; line-height: 1.2;">¿Cómo Funciona el Calendario de Frescura?</div>
+            <div style="font-size: 12px; color: var(--neutral-500); margin-top: 2px;">Guía de orientación para la familia</div>
+          </div>
+        </div>
+        <button type="button" class="btn-close-modal" onclick="UIController.closeCalendarHelpModal()" aria-label="Cerrar modal">&times;</button>
+      </div>
+
+      <div style="padding: 18px 20px; font-size: 13.5px; color: var(--neutral-700); line-height: 1.55;">
+        <!-- Comparación directa: ¿Qué es y qué NO es? -->
+        <div style="background: #fff8f8; border-radius: var(--radius-sm); padding: 14px 16px; margin-bottom: 16px; border: 1px solid #fecdd3; border-left: 4px solid var(--primary);">
+          <div style="font-weight: 700; color: var(--neutral-800); margin-bottom: 10px; font-size: 14px; display: flex; align-items: center; gap: 6px;">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" style="color: var(--primary);"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
+            <span>Aclaración Importante:</span>
+          </div>
+          <div style="margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px dashed #fecdd3;">
+            <strong style="color: var(--sem-red);">❌ NO indica el día que el bebé tomó leche:</strong> El registro de alimentación y cuántos mililitros bebió tu bebé se encuentra en la pestaña <strong>«Tomas»</strong>.
+          </div>
+          <div>
+            <strong style="color: var(--sem-green-text);">✔️ SÍ es el banco de leche almacenado:</strong> Este calendario vigila la <strong>fecha en que te extrajiste la leche</strong> y su <strong>tiempo límite de vencimiento</strong> para que nunca uses un frasco vencido.
+          </div>
+        </div>
+
+        <!-- Semáforo de Frescura -->
+        <div style="font-weight: 700; color: var(--neutral-800); margin: 12px 0 8px 0; font-size: 13.5px;">
+          Código de Colores de los Días:
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 8px;">
+          <div style="display: flex; gap: 10px; align-items: flex-start; background: var(--bg-card); padding: 8px 10px; border-radius: var(--radius-sm); border: 1px solid var(--neutral-200);">
+            <span style="display: inline-block; width: 14px; height: 14px; border-radius: 50%; background: var(--sem-green); flex-shrink: 0; margin-top: 3px;"></span>
+            <div><strong>Verde (&lt; 48 horas):</strong> Leche fresca en estado óptimo con todas sus propiedades nutritivas e inmunoglobulinas intactas.</div>
+          </div>
+          <div style="display: flex; gap: 10px; align-items: flex-start; background: var(--bg-card); padding: 8px 10px; border-radius: var(--radius-sm); border: 1px solid var(--neutral-200);">
+            <span style="display: inline-block; width: 14px; height: 14px; border-radius: 50%; background: var(--sem-yellow); flex-shrink: 0; margin-top: 3px;"></span>
+            <div><strong>Amarillo (48 a 72 horas):</strong> Frasco prioritario hoy. Se recomienda consumirlo pronto o transferirlo al congelador.</div>
+          </div>
+          <div style="display: flex; gap: 10px; align-items: flex-start; background: var(--bg-card); padding: 8px 10px; border-radius: var(--radius-sm); border: 1px solid var(--neutral-200);">
+            <span style="display: inline-block; width: 14px; height: 14px; border-radius: 50%; background: var(--sem-red); flex-shrink: 0; margin-top: 3px;"></span>
+            <div><strong>Rojo (&gt; 72 horas en refrigerador):</strong> Leche no apta por exceso de tiempo. Debe descartarse para proteger la salud del bebé.</div>
+          </div>
+        </div>
+
+        <div style="margin-top: 14px; padding: 10px 12px; background: rgba(59, 130, 246, 0.08); border-radius: var(--radius-sm); border: 1px solid rgba(59, 130, 246, 0.2); font-size: 12.5px; color: var(--neutral-700);">
+          💡 <strong>Tip:</strong> Puedes tocar cualquier número del calendario para ver exactamente qué frascos guardaste ese día, el volumen y las horas de conservación restantes.
+        </div>
+      </div>
+
+      <div style="padding: 14px 20px; border-top: 1px solid var(--neutral-200); background: var(--bg-subtle); border-radius: 0 0 var(--radius-md) var(--radius-md);">
+        <button type="button" class="btn-primary" style="width: 100%; justify-content: center;" onclick="UIController.closeCalendarHelpModal()">
+          Entendido • Volver al Calendario
+        </button>
       </div>
     </div>
   </div>

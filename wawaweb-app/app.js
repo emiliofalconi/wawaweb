@@ -2055,6 +2055,16 @@ const UIController = {
     if (modal) modal.classList.remove('show');
   },
 
+  openCalendarHelpModal() {
+    const modal = document.getElementById('calendar-help-modal');
+    if (modal) modal.classList.add('show');
+  },
+
+  closeCalendarHelpModal() {
+    const modal = document.getElementById('calendar-help-modal');
+    if (modal) modal.classList.remove('show');
+  },
+
   handleTransferToFridge(loteId) {
     if (confirm(`¿Transferir el Lote #${String(loteId).padStart(2, '0')} al refrigerador (4 °C) para prolongar su conservación hasta 4 días?`)) {
       FIFOEngine.transferToFridge(loteId);
@@ -2397,8 +2407,9 @@ const UIController = {
 
     if (lotes.length === 0) {
       detailsBox.innerHTML = `
-        <div class="empty-state-box" style="padding: 20px;">
-          No se registraron extracciones el ${day} de ${this.selectedCalendarDate.toLocaleString('es', { month: 'long' })}.
+        <div class="empty-state-box" style="padding: 16px; font-size: 13px;">
+          No hay frascos de leche almacenados con fecha de extracción del ${day} de ${this.selectedCalendarDate.toLocaleString('es', { month: 'long' })}.
+          <div style="font-size: 12px; color: var(--neutral-500); margin-top: 4px;">Nota: Si buscas el registro de cuándo bebió leche el bebé, consúltalo en la pestaña <strong>«Tomas»</strong>.</div>
         </div>
       `;
       return;
@@ -2419,7 +2430,7 @@ const UIController = {
 
     detailsBox.innerHTML = `
       <div style="margin-top: 10px;">
-        <div style="font-size: 13px; font-weight: 700; margin-bottom: 6px;">Lotes del día ${day}:</div>
+        <div style="font-size: 13px; font-weight: 700; margin-bottom: 6px;">Frascos extraídos y almacenados el día ${day}:</div>
         ${itemsHtml}
       </div>
     `;
