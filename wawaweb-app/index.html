@@ -526,7 +526,7 @@
             </div>
             <div class="tile-content">
               <div class="tile-title">Perfil y Reportes</div>
-              <div class="tile-desc">Ficha del bebé, informe pediátrico e identidad</div>
+              <div class="tile-desc">Ficha del bebé, informe pediátrico y encuesta MAUQ</div>
             </div>
           </div>
         </div>
@@ -1573,54 +1573,228 @@
 
         <hr style="border: none; border-top: 1px solid var(--neutral-200); margin: 24px 0;">
 
-        <!-- Encuesta de satisfacción con la Aplicación WawaWeb -->
-        <div class="triage-card" id="satisfaction-survey-card" style="border-left: 4px solid var(--primary); margin-bottom: 24px;">
-          <div class="triage-card-header">
+        <!-- Encuesta de satisfacción con la Aplicación WawaWeb (MAUQ - Subescala Facilidad) -->
+        <div class="triage-card mauq-survey-card" id="satisfaction-survey-card" style="border-left: 4px solid var(--primary); margin-bottom: 24px;">
+          <div class="triage-card-header" style="flex-wrap: wrap;">
             <span class="triage-card-badge" style="background: var(--primary); color: white;">★</span>
-            <span class="triage-card-title">Encuesta de Satisfacción WawaWeb</span>
+            <span class="triage-card-title">Encuesta de Satisfacción</span>
+            <span class="mauq-subscale-pill">MAUQ • Subescala Facilidad</span>
           </div>
-          <p style="font-size: 13px; color: var(--neutral-600); margin: 6px 0 16px 0; line-height: 1.5;">
-            Tu opinión nos permite validar la usabilidad y experiencia familiar al utilizar la plataforma WawaWeb.
+          <p class="mauq-intro-desc">
+            Se utilizará el <strong>mHealth App Usability Questionnaire (MAUQ)</strong>, aplicando únicamente una de sus tres subescalas (<strong>Facilidad</strong>).
           </p>
 
-          <form id="form-satisfaction-survey" onsubmit="UIController.handleSurveySubmit(event)">
-            <div class="form-group" style="margin-bottom: 14px;">
-              <label class="form-label" style="font-weight: 600; font-size: 13.5px; color: var(--neutral-800); line-height: 1.4;">
-                1. ¿Pudo completar y guardar este registro en el primer intento sin necesitar ayuda?
-              </label>
-              <div style="display: flex; gap: 24px; margin-top: 8px;">
-                <label style="display: inline-flex; align-items: center; gap: 8px; font-size: 14px; cursor: pointer; color: var(--neutral-800); font-weight: 500;">
-                  <input type="radio" name="survey_q1" value="Si" required style="accent-color: var(--primary); width: 18px; height: 18px;">
-                  <span>( ) Sí</span>
-                </label>
-                <label style="display: inline-flex; align-items: center; gap: 8px; font-size: 14px; cursor: pointer; color: var(--neutral-800); font-weight: 500;">
-                  <input type="radio" name="survey_q1" value="No" required style="accent-color: var(--primary); width: 18px; height: 18px;">
-                  <span>( ) No</span>
-                </label>
+          <!-- Escala de valoración -->
+          <div class="mauq-scale-box" role="region" aria-label="Escala de valoración">
+            <div class="mauq-scale-title">Escala de valoración:</div>
+            <div class="mauq-scale-list">
+              <div class="mauq-scale-item">
+                <span class="mauq-scale-num">1</span>
+                <span class="mauq-scale-text">Totalmente en desacuerdo</span>
+              </div>
+              <div class="mauq-scale-item">
+                <span class="mauq-scale-num">2</span>
+                <span class="mauq-scale-text">En desacuerdo</span>
+              </div>
+              <div class="mauq-scale-item">
+                <span class="mauq-scale-num">3</span>
+                <span class="mauq-scale-text">Ni de acuerdo ni en desacuerdo</span>
+              </div>
+              <div class="mauq-scale-item">
+                <span class="mauq-scale-num">4</span>
+                <span class="mauq-scale-text">De acuerdo</span>
+              </div>
+              <div class="mauq-scale-item">
+                <span class="mauq-scale-num">5</span>
+                <span class="mauq-scale-text">Totalmente de acuerdo</span>
+              </div>
+            </div>
+          </div>
+
+          <form id="form-satisfaction-survey" onsubmit="UIController.handleSurveySubmit(event)" novalidate>
+            <div class="mauq-section-label">Preguntas</div>
+
+            <div class="mauq-matrix" role="group" aria-label="Preguntas MAUQ Subescala Facilidad">
+              <div class="mauq-matrix-head" aria-hidden="true">
+                <div class="mauq-head-left">
+                  <span class="mauq-head-num">N.º</span>
+                  <span class="mauq-head-stmt">Afirmación</span>
+                </div>
+                <div class="mauq-head-scores">
+                  <span>1</span>
+                  <span>2</span>
+                  <span>3</span>
+                  <span>4</span>
+                  <span>5</span>
+                </div>
+              </div>
+
+              <!-- S1 -->
+              <div class="mauq-matrix-row" id="mauq-row-s1">
+                <div class="mauq-row-info">
+                  <span class="mauq-item-code">S1</span>
+                  <span class="mauq-item-text">La aplicación era fácil de usar.</span>
+                </div>
+                <div class="mauq-row-options" role="radiogroup" aria-label="S1: La aplicación era fácil de usar.">
+                  <label class="mauq-likert-option" title="1 - Totalmente en desacuerdo">
+                    <input type="radio" name="mauq_s1" value="1" onchange="UIController.onMauqAnswerChange()" aria-label="S1 valor 1 Totalmente en desacuerdo">
+                    <span class="mauq-likert-box">1</span>
+                  </label>
+                  <label class="mauq-likert-option" title="2 - En desacuerdo">
+                    <input type="radio" name="mauq_s1" value="2" onchange="UIController.onMauqAnswerChange()" aria-label="S1 valor 2 En desacuerdo">
+                    <span class="mauq-likert-box">2</span>
+                  </label>
+                  <label class="mauq-likert-option" title="3 - Ni de acuerdo ni en desacuerdo">
+                    <input type="radio" name="mauq_s1" value="3" onchange="UIController.onMauqAnswerChange()" aria-label="S1 valor 3 Ni de acuerdo ni en desacuerdo">
+                    <span class="mauq-likert-box">3</span>
+                  </label>
+                  <label class="mauq-likert-option" title="4 - De acuerdo">
+                    <input type="radio" name="mauq_s1" value="4" onchange="UIController.onMauqAnswerChange()" aria-label="S1 valor 4 De acuerdo">
+                    <span class="mauq-likert-box">4</span>
+                  </label>
+                  <label class="mauq-likert-option" title="5 - Totalmente de acuerdo">
+                    <input type="radio" name="mauq_s1" value="5" onchange="UIController.onMauqAnswerChange()" aria-label="S1 valor 5 Totalmente de acuerdo">
+                    <span class="mauq-likert-box">5</span>
+                  </label>
+                </div>
+              </div>
+
+              <!-- S2 -->
+              <div class="mauq-matrix-row" id="mauq-row-s2">
+                <div class="mauq-row-info">
+                  <span class="mauq-item-code">S2</span>
+                  <span class="mauq-item-text">Me resultó fácil aprender a usar la aplicación.</span>
+                </div>
+                <div class="mauq-row-options" role="radiogroup" aria-label="S2: Me resultó fácil aprender a usar la aplicación.">
+                  <label class="mauq-likert-option" title="1 - Totalmente en desacuerdo">
+                    <input type="radio" name="mauq_s2" value="1" onchange="UIController.onMauqAnswerChange()" aria-label="S2 valor 1 Totalmente en desacuerdo">
+                    <span class="mauq-likert-box">1</span>
+                  </label>
+                  <label class="mauq-likert-option" title="2 - En desacuerdo">
+                    <input type="radio" name="mauq_s2" value="2" onchange="UIController.onMauqAnswerChange()" aria-label="S2 valor 2 En desacuerdo">
+                    <span class="mauq-likert-box">2</span>
+                  </label>
+                  <label class="mauq-likert-option" title="3 - Ni de acuerdo ni en desacuerdo">
+                    <input type="radio" name="mauq_s2" value="3" onchange="UIController.onMauqAnswerChange()" aria-label="S2 valor 3 Ni de acuerdo ni en desacuerdo">
+                    <span class="mauq-likert-box">3</span>
+                  </label>
+                  <label class="mauq-likert-option" title="4 - De acuerdo">
+                    <input type="radio" name="mauq_s2" value="4" onchange="UIController.onMauqAnswerChange()" aria-label="S2 valor 4 De acuerdo">
+                    <span class="mauq-likert-box">4</span>
+                  </label>
+                  <label class="mauq-likert-option" title="5 - Totalmente de acuerdo">
+                    <input type="radio" name="mauq_s2" value="5" onchange="UIController.onMauqAnswerChange()" aria-label="S2 valor 5 Totalmente de acuerdo">
+                    <span class="mauq-likert-box">5</span>
+                  </label>
+                </div>
+              </div>
+
+              <!-- S3 -->
+              <div class="mauq-matrix-row" id="mauq-row-s3">
+                <div class="mauq-row-info">
+                  <span class="mauq-item-code">S3</span>
+                  <span class="mauq-item-text">La navegación fue consistente al cambiar de pantalla.</span>
+                </div>
+                <div class="mauq-row-options" role="radiogroup" aria-label="S3: La navegación fue consistente al cambiar de pantalla.">
+                  <label class="mauq-likert-option" title="1 - Totalmente en desacuerdo">
+                    <input type="radio" name="mauq_s3" value="1" onchange="UIController.onMauqAnswerChange()" aria-label="S3 valor 1 Totalmente en desacuerdo">
+                    <span class="mauq-likert-box">1</span>
+                  </label>
+                  <label class="mauq-likert-option" title="2 - En desacuerdo">
+                    <input type="radio" name="mauq_s3" value="2" onchange="UIController.onMauqAnswerChange()" aria-label="S3 valor 2 En desacuerdo">
+                    <span class="mauq-likert-box">2</span>
+                  </label>
+                  <label class="mauq-likert-option" title="3 - Ni de acuerdo ni en desacuerdo">
+                    <input type="radio" name="mauq_s3" value="3" onchange="UIController.onMauqAnswerChange()" aria-label="S3 valor 3 Ni de acuerdo ni en desacuerdo">
+                    <span class="mauq-likert-box">3</span>
+                  </label>
+                  <label class="mauq-likert-option" title="4 - De acuerdo">
+                    <input type="radio" name="mauq_s3" value="4" onchange="UIController.onMauqAnswerChange()" aria-label="S3 valor 4 De acuerdo">
+                    <span class="mauq-likert-box">4</span>
+                  </label>
+                  <label class="mauq-likert-option" title="5 - Totalmente de acuerdo">
+                    <input type="radio" name="mauq_s3" value="5" onchange="UIController.onMauqAnswerChange()" aria-label="S3 valor 5 Totalmente de acuerdo">
+                    <span class="mauq-likert-box">5</span>
+                  </label>
+                </div>
+              </div>
+
+              <!-- S4 -->
+              <div class="mauq-matrix-row" id="mauq-row-s4">
+                <div class="mauq-row-info">
+                  <span class="mauq-item-code">S4</span>
+                  <span class="mauq-item-text">La interfaz de la aplicación me permitió utilizar todas las funciones que ofrece, como introducir información, responder a recordatorios y consultar información.</span>
+                </div>
+                <div class="mauq-row-options" role="radiogroup" aria-label="S4: La interfaz de la aplicación me permitió utilizar todas las funciones que ofrece, como introducir información, responder a recordatorios y consultar información.">
+                  <label class="mauq-likert-option" title="1 - Totalmente en desacuerdo">
+                    <input type="radio" name="mauq_s4" value="1" onchange="UIController.onMauqAnswerChange()" aria-label="S4 valor 1 Totalmente en desacuerdo">
+                    <span class="mauq-likert-box">1</span>
+                  </label>
+                  <label class="mauq-likert-option" title="2 - En desacuerdo">
+                    <input type="radio" name="mauq_s4" value="2" onchange="UIController.onMauqAnswerChange()" aria-label="S4 valor 2 En desacuerdo">
+                    <span class="mauq-likert-box">2</span>
+                  </label>
+                  <label class="mauq-likert-option" title="3 - Ni de acuerdo ni en desacuerdo">
+                    <input type="radio" name="mauq_s4" value="3" onchange="UIController.onMauqAnswerChange()" aria-label="S4 valor 3 Ni de acuerdo ni en desacuerdo">
+                    <span class="mauq-likert-box">3</span>
+                  </label>
+                  <label class="mauq-likert-option" title="4 - De acuerdo">
+                    <input type="radio" name="mauq_s4" value="4" onchange="UIController.onMauqAnswerChange()" aria-label="S4 valor 4 De acuerdo">
+                    <span class="mauq-likert-box">4</span>
+                  </label>
+                  <label class="mauq-likert-option" title="5 - Totalmente de acuerdo">
+                    <input type="radio" name="mauq_s4" value="5" onchange="UIController.onMauqAnswerChange()" aria-label="S4 valor 5 Totalmente de acuerdo">
+                    <span class="mauq-likert-box">5</span>
+                  </label>
+                </div>
+              </div>
+
+              <!-- S5 -->
+              <div class="mauq-matrix-row" id="mauq-row-s5">
+                <div class="mauq-row-info">
+                  <span class="mauq-item-code">S5</span>
+                  <span class="mauq-item-text">Siempre que cometía un error al usar la aplicación, podía recuperarme fácil y rápidamente.</span>
+                </div>
+                <div class="mauq-row-options" role="radiogroup" aria-label="S5: Siempre que cometía un error al usar la aplicación, podía recuperarme fácil y rápidamente.">
+                  <label class="mauq-likert-option" title="1 - Totalmente en desacuerdo">
+                    <input type="radio" name="mauq_s5" value="1" onchange="UIController.onMauqAnswerChange()" aria-label="S5 valor 1 Totalmente en desacuerdo">
+                    <span class="mauq-likert-box">1</span>
+                  </label>
+                  <label class="mauq-likert-option" title="2 - En desacuerdo">
+                    <input type="radio" name="mauq_s5" value="2" onchange="UIController.onMauqAnswerChange()" aria-label="S5 valor 2 En desacuerdo">
+                    <span class="mauq-likert-box">2</span>
+                  </label>
+                  <label class="mauq-likert-option" title="3 - Ni de acuerdo ni en desacuerdo">
+                    <input type="radio" name="mauq_s5" value="3" onchange="UIController.onMauqAnswerChange()" aria-label="S5 valor 3 Ni de acuerdo ni en desacuerdo">
+                    <span class="mauq-likert-box">3</span>
+                  </label>
+                  <label class="mauq-likert-option" title="4 - De acuerdo">
+                    <input type="radio" name="mauq_s5" value="4" onchange="UIController.onMauqAnswerChange()" aria-label="S5 valor 4 De acuerdo">
+                    <span class="mauq-likert-box">4</span>
+                  </label>
+                  <label class="mauq-likert-option" title="5 - Totalmente de acuerdo">
+                    <input type="radio" name="mauq_s5" value="5" onchange="UIController.onMauqAnswerChange()" aria-label="S5 valor 5 Totalmente de acuerdo">
+                    <span class="mauq-likert-box">5</span>
+                  </label>
+                </div>
               </div>
             </div>
 
-            <div class="form-group" style="margin-bottom: 14px;">
-              <label class="form-label" for="survey-q2" style="font-weight: 600; font-size: 13.5px; color: var(--neutral-800); line-height: 1.4;">
-                2. ¿Qué fue lo que más te gustó o te pareció más práctico a la hora del registro?
-              </label>
-              <textarea id="survey-q2" class="form-input" rows="2" placeholder="Escribe tu respuesta aquí..." style="resize: vertical; width: 100%; font-family: inherit; font-size: 13px;"></textarea>
+            <div id="mauq-live-status" class="mauq-live-status">
+              Respondidas: <strong>0 de 5</strong> afirmaciones (selecciona un valor del 1 al 5 en cada fila)
             </div>
 
-            <div class="form-group" style="margin-bottom: 16px;">
-              <label class="form-label" for="survey-q3" style="font-weight: 600; font-size: 13.5px; color: var(--neutral-800); line-height: 1.4;">
-                3. ¿Tuviste alguna duda o inconveniente al usar la web?
-              </label>
-              <textarea id="survey-q3" class="form-input" rows="2" placeholder="Cuéntanos cualquier duda o detalle que podamos mejorar..." style="resize: vertical; width: 100%; font-family: inherit; font-size: 13px;"></textarea>
-            </div>
-
-            <button type="submit" class="btn-primary" style="background: var(--neutral-800); width: 100%; justify-content: center;">
+            <button type="submit" id="btn-submit-survey" class="btn-primary" style="width: 100%; justify-content: center;">
               Enviar Encuesta de Satisfacción
             </button>
           </form>
 
-          <div id="survey-success-msg" style="display: none; margin-top: 12px; padding: 14px; background: var(--sem-green-bg); color: var(--sem-green); border: 1px solid var(--sem-green); border-radius: var(--radius-sm); font-size: 13.5px; font-weight: 600; text-align: center;">
-            ✓ ¡Muchas gracias! Tu respuesta a la encuesta de satisfacción ha sido guardada.
+          <div id="survey-success-msg" class="mauq-success-box" style="display: none;">
+            <div class="mauq-success-title">✓ ¡Muchas gracias! Tu respuesta a la encuesta de satisfacción (MAUQ) ha sido guardada.</div>
+            <div id="survey-success-summary" class="mauq-success-summary"></div>
+            <button type="button" class="btn-secondary mauq-btn-reanswer" onclick="UIController.resetSurveyForm()">
+              Modificar o enviar otra respuesta
+            </button>
           </div>
         </div>
 

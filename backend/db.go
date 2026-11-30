@@ -123,9 +123,25 @@ func (db *DB) createTables() error {
 		FOREIGN KEY (infant_id) REFERENCES infants(id) ON DELETE CASCADE
 	);
 
+	CREATE TABLE IF NOT EXISTS satisfaction_surveys (
+		id INTEGER PRIMARY KEY AUTOINCREMENT,
+		user_id INTEGER NOT NULL,
+		instrument TEXT NOT NULL DEFAULT 'MAUQ_Facilidad',
+		s1 INTEGER NOT NULL,
+		s2 INTEGER NOT NULL,
+		s3 INTEGER NOT NULL,
+		s4 INTEGER NOT NULL,
+		s5 INTEGER NOT NULL,
+		average_score REAL NOT NULL,
+		submitted_at TEXT NOT NULL,
+		created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+		FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+	);
+
 	CREATE INDEX IF NOT EXISTS idx_batches_user ON milk_batches(user_id);
 	CREATE INDEX IF NOT EXISTS idx_batches_date ON milk_batches(extraction_date);
 	CREATE INDEX IF NOT EXISTS idx_evaluations_user ON clinical_evaluations(user_id);
+	CREATE INDEX IF NOT EXISTS idx_surveys_user ON satisfaction_surveys(user_id);
 	`
 	_, err := db.Exec(schema)
 	return err

@@ -14,6 +14,7 @@ const StorageManager = {
     LOTES: 'wawaweb_lotes',
     CONSUMOS: 'wawaweb_consumos',
     EVALUACIONES: 'wawaweb_evaluaciones',
+    ENCUESTAS: 'wawaweb_encuestas_satisfaccion',
     CONFIG: 'wawaweb_config'
   },
 
@@ -36,6 +37,7 @@ const StorageManager = {
     localStorage.removeItem(this.KEYS.LOTES);
     localStorage.removeItem(this.KEYS.CONSUMOS);
     localStorage.removeItem(this.KEYS.EVALUACIONES);
+    localStorage.removeItem(this.KEYS.ENCUESTAS);
     localStorage.removeItem(this.KEYS.CONFIG);
   }
 };
@@ -487,6 +489,17 @@ const ApiClient = {
       method: 'POST',
       body: JSON.stringify(evalData)
     });
+  },
+
+  async getSurveys() {
+    return this.request('/api/surveys');
+  },
+
+  async createSurvey(surveyData) {
+    return this.request('/api/surveys', {
+      method: 'POST',
+      body: JSON.stringify(surveyData)
+    });
   }
 };
 
@@ -897,6 +910,13 @@ const AuthController = {
       StorageManager.set(StorageManager.KEYS.EVALUACIONES, []);
     }
 
+    try {
+      const remoteSurveys = await ApiClient.getSurveys();
+      StorageManager.set(StorageManager.KEYS.ENCUESTAS, Array.isArray(remoteSurveys) ? remoteSurveys : []);
+    } catch (e) {
+      StorageManager.set(StorageManager.KEYS.ENCUESTAS, []);
+    }
+
     this.updateHeaderAuth(true);
     UIController.refreshAllUI();
     UIController.switchScreen('screen-dashboard');
@@ -982,6 +1002,7 @@ const AuthController = {
     this.updateHeaderAuth(false);
     this.showAuthScreen('login');
     try {
+      UIController.resetSurveyForm(true);
       UIController.refreshAllUI();
     } catch (e) {
       console.warn("[AuthController] UI refresh on logout:", e);
@@ -1207,6 +1228,7 @@ const UIController = {
     this.updateCalculatorView();
     this.updateExtractionPreview();
     this.renderProfileForm();
+    this.renderSurveyState();
   },
 
   renderHeaderMeta() {
@@ -2256,36 +2278,171 @@ const UIController = {
     this.showToast("Revisión de bienestar guardada con éxito.");
   },
 
-  handleSurveySubmit(event) {
-    if (event) event.preventDefault();
-    const q1Radio = document.querySelector('input[name="survey_q1"]:checked');
-    const q1 = q1Radio ? q1Radio.value : '';
-    const q2 = document.getElementById('survey-q2')?.value.trim() || '';
-    const q3 = document.getElementById('survey-q3')?.value.trim() || '';
+  MAUQ_ITEMS: ['s1', 's2', 's3', 's4', 's5'],
 
-    if (!q1) {
-      this.showToast('Por favor responde la pregunta 1.');
+  getMauqValues() {
+    const values = {};
+    this.MAUQ_ITEMS.forEach(key => {
+      const checked = document.querySelector(`input[name="mauq_${key}"]:checked`);
+      values[key] = checked ? parseInt(checked.value, 10) : null;
+    });
+    return values;
+  },
+
+  onMauqAnswerChange() {
+    const values = this.getMauqValues();
+    let answered = 0;
+    let sum = 0;
+
+    this.MAUQ_ITEMS.forEach(key => {
+      const row = document.getElementById(`mauq-row-${key}`);
+      if (values[key] !== null) {
+        answered += 1;
+        sum += values[key];
+        if (row) row.classList.remove('mauq-row-missing');
+      }
+    });
+
+    const statusEl = document.getElementById('mauq-live-status');
+    if (!statusEl) return;
+
+    if (answered === 0) {
+      statusEl.classList.remove('is-complete');
+      statusEl.innerHTML = 'Respondidas: <strong>0 de 5</strong> afirmaciones (selecciona un valor del 1 al 5 en cada fila)';
+    } else if (answered < this.MAUQ_ITEMS.length) {
+      const remaining = this.MAUQ_ITEMS.length - answered;
+      statusEl.classList.remove('is-complete');
+      statusEl.innerHTML = `Respondidas: <strong>${answered} de 5</strong> afirmaciones • Falta${remaining === 1 ? '' : 'n'} ${remaining} por responder`;
+    } else {
+      const avg = (sum / this.MAUQ_ITEMS.length).toFixed(1);
+      statusEl.classList.add('is-complete');
+      statusEl.innerHTML = `✓ 5 de 5 afirmaciones completadas • Promedio Facilidad MAUQ: <strong>${avg} / 5.0</strong>`;
+    }
+  },
+
+  showSurveySuccess(survey) {
+    const msgEl = document.getElementById('survey-success-msg');
+    const formEl = document.getElementById('form-satisfaction-survey');
+    const summaryEl = document.getElementById('survey-success-summary');
+
+    if (summaryEl && survey) {
+      const avg = Number(survey.average_score || 0).toFixed(1);
+      summaryEl.innerHTML = `
+        <div>Puntuación promedio (Subescala Facilidad): <strong>${avg} / 5.0</strong></div>
+        <div class="mauq-score-chips">
+          <span class="mauq-score-chip">S1: ${survey.s1}</span>
+          <span class="mauq-score-chip">S2: ${survey.s2}</span>
+          <span class="mauq-score-chip">S3: ${survey.s3}</span>
+          <span class="mauq-score-chip">S4: ${survey.s4}</span>
+          <span class="mauq-score-chip">S5: ${survey.s5}</span>
+        </div>
+      `;
+    }
+
+    if (formEl) formEl.style.display = 'none';
+    if (msgEl) msgEl.style.display = 'block';
+  },
+
+  resetSurveyForm(clearInputs = false) {
+    const msgEl = document.getElementById('survey-success-msg');
+    const formEl = document.getElementById('form-satisfaction-survey');
+    if (clearInputs && formEl) {
+      formEl.reset();
+    }
+    this.MAUQ_ITEMS.forEach(key => {
+      const row = document.getElementById(`mauq-row-${key}`);
+      if (row) row.classList.remove('mauq-row-missing');
+    });
+    if (msgEl) msgEl.style.display = 'none';
+    if (formEl) formEl.style.display = 'block';
+    this.onMauqAnswerChange();
+  },
+
+  renderSurveyState() {
+    const surveys = StorageManager.get(StorageManager.KEYS.ENCUESTAS) || [];
+    const validMauq = surveys.filter(s => s && s.s1 >= 1 && s.s2 >= 1 && s.s3 >= 1 && s.s4 >= 1 && s.s5 >= 1);
+    if (validMauq.length === 0) {
+      this.resetSurveyForm(false);
       return;
     }
 
-    const surveyData = {
-      fecha: new Date().toISOString(),
-      completado_sin_ayuda: q1,
-      lo_que_mas_gusto: q2,
-      dudas_o_inconvenientes: q3
+    const latest = [...validMauq].sort((a, b) => {
+      const da = new Date(a.submitted_at || a.fecha || 0).getTime();
+      const db = new Date(b.submitted_at || b.fecha || 0).getTime();
+      return db - da;
+    })[0];
+
+    this.MAUQ_ITEMS.forEach(key => {
+      const val = latest[key];
+      const radio = document.querySelector(`input[name="mauq_${key}"][value="${val}"]`);
+      if (radio) radio.checked = true;
+    });
+    this.onMauqAnswerChange();
+    this.showSurveySuccess(latest);
+  },
+
+  async handleSurveySubmit(event) {
+    if (event) event.preventDefault();
+    const values = this.getMauqValues();
+    const missingKeys = this.MAUQ_ITEMS.filter(key => values[key] === null);
+
+    this.MAUQ_ITEMS.forEach(key => {
+      const row = document.getElementById(`mauq-row-${key}`);
+      if (row) {
+        row.classList.toggle('mauq-row-missing', values[key] === null);
+      }
+    });
+
+    if (missingKeys.length > 0) {
+      const firstMissing = document.getElementById(`mauq-row-${missingKeys[0]}`);
+      if (firstMissing) {
+        firstMissing.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+      this.showToast(`Por favor selecciona una valoración (1 a 5) para todas las afirmaciones (falta ${missingKeys.map(k => k.toUpperCase()).join(', ')}).`);
+      return;
+    }
+
+    const sum = values.s1 + values.s2 + values.s3 + values.s4 + values.s5;
+    const avg = Number((sum / this.MAUQ_ITEMS.length).toFixed(2));
+    const submittedAt = new Date().toISOString();
+
+    let surveyRecord = {
+      instrument: 'MAUQ_Facilidad',
+      s1: values.s1,
+      s2: values.s2,
+      s3: values.s3,
+      s4: values.s4,
+      s5: values.s5,
+      average_score: avg,
+      submitted_at: submittedAt
     };
 
-    const surveys = StorageManager.get('wawaweb_encuestas_satisfaccion') || [];
-    surveys.push(surveyData);
-    StorageManager.set('wawaweb_encuestas_satisfaccion', surveys);
+    const submitBtn = document.getElementById('btn-submit-survey');
+    try {
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.innerText = 'Guardando encuesta...';
+      }
+      const saved = await ApiClient.createSurvey(surveyRecord);
+      if (saved && saved.id) {
+        surveyRecord = saved;
+      }
+    } catch (e) {
+      console.warn("[UIController] Encuesta MAUQ guardada localmente de respaldo:", e);
+    } finally {
+      if (submitBtn) {
+        submitBtn.disabled = false;
+        submitBtn.innerText = 'Enviar Encuesta de Satisfacción';
+      }
+    }
 
-    const msgEl = document.getElementById('survey-success-msg');
-    const formEl = document.getElementById('form-satisfaction-survey');
-    if (formEl) formEl.style.display = 'none';
-    if (msgEl) msgEl.style.display = 'block';
+    const surveys = StorageManager.get(StorageManager.KEYS.ENCUESTAS) || [];
+    surveys.unshift(surveyRecord);
+    StorageManager.set(StorageManager.KEYS.ENCUESTAS, surveys);
 
+    this.showSurveySuccess(surveyRecord);
     SoundEffects.playChime('success');
-    this.showToast('¡Encuesta enviada con éxito! Muchas gracias.');
+    this.showToast('¡Encuesta MAUQ enviada con éxito! Muchas gracias.');
   },
 
   async saveProfileToBackend() {
@@ -2610,6 +2767,7 @@ const UIController = {
       lotes: StorageManager.get(StorageManager.KEYS.LOTES),
       consumos: StorageManager.get(StorageManager.KEYS.CONSUMOS),
       evaluaciones: StorageManager.get(StorageManager.KEYS.EVALUACIONES),
+      encuestas_satisfaccion: StorageManager.get(StorageManager.KEYS.ENCUESTAS),
       exportDate: new Date().toISOString()
     };
     const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });

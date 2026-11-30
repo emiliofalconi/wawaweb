@@ -79,3 +79,16 @@ type AuthResponse struct {
 	Infant *Infant `json:"infant,omitempty"`
 }
 
+type SatisfactionSurvey struct {
+	ID           int64   `json:"id"`
+	UserID       int64   `json:"user_id"`
+	Instrument   string  `json:"instrument"`
+	S1           int     `json:"s1"`
+	S2           int     `json:"s2"`
+	S3           int     `json:"s3"`
+	S4           int     `json:"s4"`
+	S5           int     `json:"s5"`
+	AverageScore float64 `json:"average_score"`
+	SubmittedAt  string  `json:"submitted_at"`
+}
+

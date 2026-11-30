@@ -223,4 +223,61 @@ func TestValidations(t *testing.T) {
 			t.Errorf("Esperado estado 'Consumido', obtenido: '%s'", status)
 		}
 	})
+
+	// 9. Encuesta de Satisfacción MAUQ (Subescala Facilidad)
+	t.Run("Validar rango 1-5 y guardar encuesta MAUQ", func(t *testing.T) {
+		var demoUserID int64
+		_ = db.QueryRow("SELECT id FROM users LIMIT 1").Scan(&demoUserID)
+
+		invalidBody := SatisfactionSurvey{
+			S1: 5, S2: 4, S3: 0, S4: 5, S5: 4,
+		}
+		badData, _ := json.Marshal(invalidBody)
+		badReq := httptest.NewRequest(http.MethodPost, "/api/surveys", bytes.NewReader(badData))
+		badReq = badReq.WithContext(context.WithValue(badReq.Context(), UserContextKey, demoUserID))
+		badRec := httptest.NewRecorder()
+		api.HandleSurveys(badRec, badReq)
+		if badRec.Code != http.StatusBadRequest {
+			t.Errorf("Esperado 400 Bad Request para escala fuera de 1-5, obtenido: %d", badRec.Code)
+		}
+
+		validBody := SatisfactionSurvey{
+			S1: 5, S2: 4, S3: 5, S4: 4, S5: 5,
+		}
+		goodData, _ := json.Marshal(validBody)
+		goodReq := httptest.NewRequest(http.MethodPost, "/api/surveys", bytes.NewReader(goodData))
+		goodReq = goodReq.WithContext(context.WithValue(goodReq.Context(), UserContextKey, demoUserID))
+		goodRec := httptest.NewRecorder()
+		api.HandleSurveys(goodRec, goodReq)
+		if goodRec.Code != http.StatusCreated {
+			t.Fatalf("Esperado 201 Created, obtenido: %d, body: %s", goodRec.Code, goodRec.Body.String())
+		}
+
+		var created SatisfactionSurvey
+		if err := json.NewDecoder(goodRec.Body).Decode(&created); err != nil {
+			t.Fatalf("Error decodificando encuesta: %v", err)
+		}
+		if created.Instrument != "MAUQ_Facilidad" {
+			t.Errorf("Esperado instrumento 'MAUQ_Facilidad', obtenido: '%s'", created.Instrument)
+		}
+		if created.AverageScore != 4.6 {
+			t.Errorf("Esperado promedio 4.6, obtenido: %v", created.AverageScore)
+		}
+
+		getReq := httptest.NewRequest(http.MethodGet, "/api/surveys", nil)
+		getReq = getReq.WithContext(context.WithValue(getReq.Context(), UserContextKey, demoUserID))
+		getRec := httptest.NewRecorder()
+		api.HandleSurveys(getRec, getReq)
+		if getRec.Code != http.StatusOK {
+			t.Fatalf("Esperado 200 OK en GET /api/surveys, obtenido: %d", getRec.Code)
+		}
+
+		var list []SatisfactionSurvey
+		if err := json.NewDecoder(getRec.Body).Decode(&list); err != nil {
+			t.Fatalf("Error decodificando lista de encuestas: %v", err)
+		}
+		if len(list) == 0 || list[0].ID != created.ID {
+			t.Errorf("Esperado encontrar encuesta ID %d en listado", created.ID)
+		}
+	})
 }

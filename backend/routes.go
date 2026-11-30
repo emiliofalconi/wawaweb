@@ -16,6 +16,7 @@ func RegisterRoutes(mux *http.ServeMux, api *APIHandler) {
 	mux.HandleFunc("/api/batches", AuthMiddleware(api.HandleBatches))
 	mux.HandleFunc("/api/consumptions", AuthMiddleware(api.HandleConsumptions))
 	mux.HandleFunc("/api/evaluations", AuthMiddleware(api.HandleEvaluations))
+	mux.HandleFunc("/api/surveys", AuthMiddleware(api.HandleSurveys))
 
 	// Manejador especial para rutas con ID dinámico como DELETE /api/batches/{id}
 	mux.HandleFunc("/api/batches/", AuthMiddleware(func(w http.ResponseWriter, r *http.Request) {

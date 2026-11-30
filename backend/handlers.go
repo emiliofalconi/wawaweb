@@ -634,3 +634,70 @@ func (h *APIHandler) HandleEvaluations(w http.ResponseWriter, r *http.Request) {
 	}
 }
 
+func isValidLikertScore(score int) bool {
+	return score >= 1 && score <= 5
+}
+
+// HandleSurveys maneja el registro y consulta de la encuesta de satisfacción MAUQ (Subescala Facilidad)
+func (h *APIHandler) HandleSurveys(w http.ResponseWriter, r *http.Request) {
+	userID, _ := GetUserIDFromContext(r.Context())
+
+	switch r.Method {
+	case http.MethodGet:
+		rows, err := h.db.Query(`
+			SELECT id, user_id, instrument, s1, s2, s3, s4, s5, average_score, submitted_at
+			FROM satisfaction_surveys WHERE user_id = ?
+			ORDER BY submitted_at DESC, id DESC LIMIT 20`, userID,
+		)
+		if err != nil {
+			sendError(w, http.StatusInternalServerError, "Error al consultar encuestas de satisfacción")
+			return
+		}
+		defer rows.Close()
+
+		surveys := []SatisfactionSurvey{}
+		for rows.Next() {
+			var s SatisfactionSurvey
+			if err := rows.Scan(&s.ID, &s.UserID, &s.Instrument, &s.S1, &s.S2, &s.S3, &s.S4, &s.S5, &s.AverageScore, &s.SubmittedAt); err == nil {
+				surveys = append(surveys, s)
+			}
+		}
+		sendJSON(w, http.StatusOK, surveys)
+
+	case http.MethodPost:
+		var s SatisfactionSurvey
+		if err := json.NewDecoder(r.Body).Decode(&s); err != nil {
+			sendError(w, http.StatusBadRequest, "Datos de encuesta inválidos")
+			return
+		}
+		if !isValidLikertScore(s.S1) || !isValidLikertScore(s.S2) || !isValidLikertScore(s.S3) || !isValidLikertScore(s.S4) || !isValidLikertScore(s.S5) {
+			sendError(w, http.StatusBadRequest, "Todas las afirmaciones (S1-S5) deben tener una valoración entre 1 y 5")
+			return
+		}
+		if s.Instrument == "" {
+			s.Instrument = "MAUQ_Facilidad"
+		}
+		if s.SubmittedAt == "" {
+			s.SubmittedAt = time.Now().Format(time.RFC3339)
+		}
+		s.AverageScore = float64(s.S1+s.S2+s.S3+s.S4+s.S5) / 5.0
+
+		res, err := h.db.Exec(`
+			INSERT INTO satisfaction_surveys (user_id, instrument, s1, s2, s3, s4, s5, average_score, submitted_at)
+			VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+			userID, s.Instrument, s.S1, s.S2, s.S3, s.S4, s.S5, s.AverageScore, s.SubmittedAt,
+		)
+		if err != nil {
+			sendError(w, http.StatusInternalServerError, "Error al guardar encuesta de satisfacción")
+			return
+		}
+
+		s.ID, _ = res.LastInsertId()
+		s.UserID = userID
+		sendJSON(w, http.StatusCreated, s)
+
+	default:
+		sendError(w, http.StatusMethodNotAllowed, "Método no permitido")
+	}
+}
+
