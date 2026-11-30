@@ -2129,6 +2129,43 @@ input[type="range"]::-moz-range-thumb {
   font-weight: 600;
 }
 
+/* Botones de selección de la encuesta rápida de síntomas */
+.symptom-choice-btn {
+  flex: 1;
+  padding: 8px 12px;
+  font-size: 13px;
+  font-weight: 600;
+  border-radius: var(--radius-sm);
+  border: 1.5px solid var(--neutral-300);
+  background: var(--bg-card);
+  color: var(--neutral-700);
+  cursor: pointer;
+  transition: all 0.15s ease;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.symptom-choice-btn:hover {
+  background: var(--bg-subtle);
+  border-color: var(--neutral-400);
+}
+
+.symptom-choice-btn.selected-normal {
+  background: var(--sem-green-bg);
+  border-color: var(--sem-green);
+  color: var(--sem-green-text);
+  font-weight: 700;
+}
+
+.symptom-choice-btn.selected-alarm {
+  background: var(--sem-red-bg);
+  border-color: var(--sem-red);
+  color: var(--sem-red-text);
+  font-weight: 700;
+}
+
 .triage-diagnosis-box {
   border-radius: var(--radius-md);
   padding: 16px;

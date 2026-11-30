@@ -2152,6 +2152,38 @@ const UIController = {
     ojos: 'normal'
   },
 
+  symptomAnswers: { 1: 'no', 2: 'no', 3: 'no', 4: 'no', 5: 'no' },
+
+  setSymptomAnswer(qNum, value, btnEl) {
+    this.symptomAnswers[qNum] = value;
+    const parent = btnEl.parentElement;
+    parent.querySelectorAll('.symptom-choice-btn').forEach(b => {
+      b.className = 'symptom-choice-btn';
+    });
+    if (value === 'no') btnEl.classList.add('selected-normal');
+    if (value === 'si') btnEl.classList.add('selected-alarm');
+
+    this.computeSymptomsResult();
+  },
+
+  computeSymptomsResult() {
+    const hasAlarm = Object.values(this.symptomAnswers).some(v => v === 'si');
+    const resultEl = document.getElementById('symptoms-survey-result');
+    if (!resultEl) return;
+
+    if (hasAlarm) {
+      resultEl.style.background = 'var(--sem-red-bg)';
+      resultEl.style.color = 'var(--sem-red)';
+      resultEl.style.borderColor = 'var(--sem-red)';
+      resultEl.innerHTML = `⚠️ <strong>¡Signo de Alarma Detectado!</strong> Has reportado al menos un síntoma de alarma. En recién nacidos, esto requiere atención médica inmediata en un centro de salud.`;
+    } else {
+      resultEl.style.background = 'var(--sem-green-bg)';
+      resultEl.style.color = 'var(--sem-green)';
+      resultEl.style.borderColor = 'var(--sem-green)';
+      resultEl.innerHTML = `✓ Sin signos de alarma generales detectados en el chequeo rápido.`;
+    }
+  },
+
   setTriageAnswer(signKey, value, btnEl) {
     this.selectedTriage[signKey] = value;
 
@@ -2214,8 +2246,9 @@ const UIController = {
       estado_mucosas: this.selectedTriage.mucosas,
       signo_pliegue: this.selectedTriage.pliegue,
       estado_ojos: this.selectedTriage.ojos,
+      sintomas_generales: { ...this.symptomAnswers },
       nivel_clasificacion: res.level,
-      derivo_urgencia: res.level === 'danger'
+      derivo_urgencia: res.level === 'danger' || Object.values(this.symptomAnswers).some(v => v === 'si')
     });
 
     StorageManager.set(StorageManager.KEYS.EVALUACIONES, evaluaciones);
